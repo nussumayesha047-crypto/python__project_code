@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Campus Lost-and-Found Register</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#eaf1ef;--surface:#fff;--ink:#10302b;--mute:#52706a;--line:#cddcd8;--lost:#c8323a;--found:#0c7f72;--tag:#f5c518;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1917;--surface:#142724;--ink:#e6f2ef;--mute:#9bbab3;--line:#26413c;--lost:#ff7a80;--found:#4fd1c0}}
+:root[data-theme="dark"]{--bg:#0c1917;--surface:#142724;--ink:#e6f2ef;--mute:#9bbab3;--line:#26413c;--lost:#ff7a80;--found:#4fd1c0}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 Sora,system-ui,sans-serif}
+main,header .in{max-width:1040px;margin:0 auto;padding:0 20px}
+header{padding:34px 0 6px}
+.tagline{display:inline-block;background:var(--tag);color:#10302b;font-weight:800;padding:6px 16px 6px 22px;border-radius:4px 20px 20px 4px;position:relative;margin-bottom:12px;font-size:.85rem}
+.tagline:before{content:"";position:absolute;left:8px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--bg)}
+h1{font-size:clamp(1.9rem,5.5vw,3.3rem);line-height:1.05;margin:0 0 10px;font-weight:800;letter-spacing:-.025em}
+header p{color:var(--mute);max-width:58ch;margin:0}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0;border-bottom:2px solid var(--line)}
+nav button{background:none;border:0;padding:10px 14px;font:inherit;font-weight:600;color:var(--mute);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--tag)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--found);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;border-top:4px solid var(--line)}
+.stat.l{border-top-color:var(--lost)}.stat.f{border-top-color:var(--found)}
+.stat b{display:block;font-size:2rem;line-height:1.1}.stat span{color:var(--mute);font-size:.88rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+section.box{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
+h2{font-size:1.1rem;margin:0 0 12px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mute);font-weight:600}
+.chip{display:inline-block;font-weight:700;font-size:.82rem;border-radius:12px;padding:1px 10px;border:1.5px solid currentColor}
+.chip.lost{color:var(--lost)}.chip.found{color:var(--found)}.chip.returned{color:var(--mute)}
+.warn{border-left:4px solid var(--lost);background:var(--bg);padding:8px 12px;margin:0 0 8px;border-radius:0 6px 6px 0;font-size:.92rem}
+.match{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.match b{display:block}.match small{color:var(--mute)}
+@media(max-width:640px){.match{grid-template-columns:1fr}}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:4px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 10px;width:100%}
+textarea{font-family:ui-monospace,Menlo,monospace;font-size:.85rem;min-height:140px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.btn{font:inherit;font-weight:600;background:var(--ink);color:var(--bg);border:0;border-radius:6px;padding:9px 15px;cursor:pointer}
+.btn.alt{background:none;color:var(--ink);border:1px solid var(--line);padding:6px 11px;font-size:.88rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:14px}
+.err{color:var(--lost);font-size:.88rem;min-height:1.3em;margin:4px 0 0}.ok{color:var(--found)}
+.bar{display:flex;align-items:center;gap:8px;margin:0 0 6px}.bar span{width:120px;font-size:.88rem}
+.bar i{display:block;height:14px;background:var(--found);border-radius:3px}
+small{color:var(--mute)}
+svg text{fill:var(--mute);font:11px Sora,system-ui,sans-serif}
+</style></head><body>
+<header><div class="in"><span class="tagline">Campus Lost-and-Found Register</span>
+<h1>Lost something? Found something? Log it here.</h1>
+<p>Report items, search the register, and let the matcher pair lost reports with found ones. Records stay in this browser.</p></div></header>
+<main>
+<nav role="tablist" id="tabs"></nav>
+
+<div id="p-overview">
+ <div class="stats" id="stats"></div>
+ <div class="grid">
+  <section class="box"><h2>Reports per week</h2><div id="wk"></div></section>
+  <section class="box"><h2>Items by category</h2><div id="cats"></div></section>
+ </div>
+ <section class="box"><h2>Warnings</h2><div id="warns"></div></section>
+</div>
+
+<div id="p-items" hidden>
+ <section class="box"><div class="form">
+  <div><label for="q">Search</label><input id="q" placeholder="Item, place or description"></div>
+  <div><label for="ft">Type</label><select id="ft"><option value="">All</option><option value="lost">Lost</option><option value="found">Found</option></select></div>
+  <div><label for="fc">Category</label><select id="fc"></select></div>
+  <div><label for="fs">Status</label><select id="fs"><option value="">All</option><option value="open">Open</option><option value="returned">Returned</option></select></div></div>
+  <div class="scroll" style="margin-top:14px"><table id="rec"></table></div>
+  <div class="row"><button class="btn alt" id="prev">Previous</button><button class="btn alt" id="next">Next</button><small id="pg"></small></div>
+ </section>
+</div>
+
+<div id="p-add" hidden>
+ <section class="box"><h2>Report an item</h2>
+  <div class="form">
+   <div><label for="a-type">I…</label><select id="a-type"><option value="lost">lost an item</option><option value="found">found an item</option></select></div>
+   <div><label for="a-item">Item</label><input id="a-item" autocomplete="off" placeholder="e.g. Black backpack"></div>
+   <div><label for="a-cat">Category</label><select id="a-cat"></select></div>
+   <div><label for="a-loc">Place</label><input id="a-loc" autocomplete="off" placeholder="e.g. Library, 2nd floor"></div>
+   <div><label for="a-date">Date</label><input id="a-date" type="date"></div>
+   <div><label for="a-contact">Contact (email or 10-digit phone)</label><input id="a-contact" autocomplete="off"></div>
+   <div style="grid-column:1/-1"><label for="a-desc">Description (colour, brand, marks)</label><input id="a-desc" maxlength="120" autocomplete="off"></div>
+  </div>
+  <p class="err" id="a-err" role="alert"></p>
+  <div class="row"><button class="btn" id="a-save">Save report</button></div>
+ </section>
+</div>
+
+<div id="p-matches" hidden>
+ <section class="box"><h2>Possible matches</h2><p><small>Open lost and found reports in the same category, with shared keywords. The score adds points for the same place and a found date within 14 days after the loss.</small></p><div id="mlist"></div></section>
+</div>
+
+<div id="p-io" hidden>
+ <section class="box"><h2>Import a CSV</h2>
+  <p><small>Columns: type, item, category, location, date, contact, description. Bad rows are listed with the reason.</small></p>
+  <label for="file">Choose a file</label><input id="file" type="file" accept=".csv,text/csv">
+  <label for="csv" style="margin-top:12px">Or paste CSV</label><textarea id="csv"></textarea>
+  <div class="row"><button class="btn" id="imp">Import rows</button></div>
+  <pre id="log" style="white-space:pre-wrap"></pre>
+ </section>
+ <section class="box"><h2>Export a report</h2>
+  <div class="row" style="margin-top:0"><button class="btn alt" data-x="csv">CSV</button><button class="btn alt" data-x="md">Markdown</button><button class="btn alt" data-x="txt">Plain text</button><button class="btn" id="copy">Copy</button></div>
+  <label for="out" style="margin-top:12px">Report</label><textarea id="out" readonly></textarea>
+ </section>
+ <section class="box"><h2>Sample data</h2><p><small>Loads 40 sample reports, including old unclaimed items that trigger warnings.</small></p><button class="btn alt" id="reset">Reset to sample data</button></section>
+</div>
+</main>
+<script>
+const $=s=>document.querySelector(s),KEY='campus_lf_v1';
+const CATS=['Electronics','Books & Stationery','ID & Cards','Clothing','Keys','Bags','Other'];
+const TABS=[['overview','Overview'],['items','Register'],['add','Report an item'],['matches','Matches'],['io','Import & export']];
+const PS=10;let R=[],page=0,rst=false;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dstr=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
+const today=()=>dstr(0);
+const days=s=>Math.round((new Date(today())-new Date(s))/864e5);
+function seed(){
+ const B=[['Black Dell laptop','Electronics','black dell laptop charger sticker'],['Blue water bottle','Other','blue steel bottle dented'],['Student ID card','ID & Cards','student id card lanyard'],['Calculus textbook','Books & Stationery','calculus textbook thomas edition'],['AirPods case','Electronics','white airpods case scratched'],['Hostel room keys','Keys','keys red keychain three'],['Grey hoodie','Clothing','grey hoodie university logo'],['Black backpack','Bags','black backpack laptop sleeve'],['Scientific calculator','Electronics','casio scientific calculator'],['Umbrella','Other','black folding umbrella'],['Spectacles','Other','black frame spectacles case'],['Brown wallet','ID & Cards','brown leather wallet cards'],['Phone charger','Electronics','white phone charger cable'],['Physics notebook','Books & Stationery','blue notebook physics notes'],['Bike key','Keys','bike key blue tag'],['Earphones','Electronics','wired earphones black'],['Denim jacket','Clothing','denim jacket blue'],['Lab coat','Clothing','white lab coat name'],['Pen drive','Electronics','sandisk pen drive 32gb'],['Tiffin box','Other','steel tiffin box green']];
+ const L=['Library','Main canteen','CS block','Hostel A','Sports ground','Auditorium'],o=[];
+ B.forEach((b,i)=>{const ago=3+(i*2)%36,ph='98'+String(40000000+i*137911).slice(0,8);
+  const lost={type:'lost',item:b[0],category:b[1],location:L[i%6],date:dstr(ago),contact:`student${i+1}@campus.edu`,description:b[2],status:'open'};
+  o.push(lost);
+  if(i<14){const f={type:'found',item:b[0]+(i%2?'':' (found)'),category:b[1],location:i%3?L[i%6]:L[(i+2)%6],date:dstr(Math.max(0,ago-1-i%3)),contact:ph.slice(0,10),description:b[2]+' near entrance',status:'open'};
+   if(i%4==1){f.status=lost.status='returned';f.closed=lost.closed=dstr(Math.max(0,ago-2-i%3))}o.push(f)}});
+ [['Yellow raincoat','Clothing'],['Silver ring','Other'],['Chess set','Other'],['Guitar pick pouch','Bags'],['Football boots','Clothing'],['Drawing tube','Bags']].forEach((x,i)=>o.push({type:'found',item:x[0],category:x[1],location:L[(i+1)%6],date:dstr(36+i*3),contact:`security${i}@campus.edu`,description:'unclaimed at security desk',status:'open'}));
+ return o.map((r,i)=>({id:i+1,...r}))}
+function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(r)){R=r;return}}catch(e){}R=seed();save()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(R))}catch(e){}}
+function check(r){
+ if(!['lost','found'].includes(r.type))return'Type must be lost or found.';
+ if(!/^[A-Za-z0-9][A-Za-z0-9 &.'()-]{1,39}$/.test(r.item))return'Item must be 2–40 characters (letters, numbers, spaces).';
+ if(!CATS.includes(r.category))return'Pick a category from the list.';
+ if(!/^[A-Za-z0-9][A-Za-z0-9 ,&.'()-]{1,39}$/.test(r.location))return'Place must be 2–40 characters.';
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||isNaN(new Date(r.date)))return'Date must be a real date (YYYY-MM-DD).';
+ if(r.date>today())return'Date cannot be in the future.';
+ if(!/^\S+@\S+\.\S+$/.test(r.contact)&&!/^\d{10}$/.test(r.contact))return'Contact must be an email or a 10-digit phone number.';
+ if((r.description||'').length>120)return'Description is 120 characters max.';return''}
+const tok=r=>new Set((r.item+' '+(r.description||'')).toLowerCase().match(/[a-z0-9]{3,}/g)||[]);
+function matches(){const open=R.filter(r=>r.status=='open'),Ls=open.filter(r=>r.type=='lost'),Fs=open.filter(r=>r.type=='found'),out=[];
+ Ls.forEach(l=>Fs.forEach(f=>{if(l.category!=f.category||f.date<l.date)return;const a=tok(l),b=tok(f);let n=0;a.forEach(t=>b.has(t)&&n++);if(!n)return;
+  let s=Math.round(60*n/Math.min(a.size,b.size));if(l.location.toLowerCase()==f.location.toLowerCase())s+=20;if(days(l.date)-days(f.date)<=14)s+=20;
+  if(s>=50)out.push({l,f,s})}));return out.sort((x,y)=>y.s-x.s)}
+function warnings(){const w=[],m=matches();
+ R.filter(r=>r.status=='open'&&r.type=='found'&&days(r.date)>30).forEach(r=>w.push(`Found “${r.item}” (${r.location}) has been unclaimed for ${days(r.date)} days. Hand it to security.`));
+ R.filter(r=>r.status=='open'&&r.type=='lost'&&days(r.date)>14&&!m.some(x=>x.l===r)).forEach(r=>w.push(`Lost “${r.item}” reported ${days(r.date)} days ago has no match yet.`));
+ const seen={};R.forEach(r=>{const k=[r.type,r.item.toLowerCase(),r.location.toLowerCase(),r.date].join('|');if(seen[k])w.push(`Possible duplicate: ${r.type} “${r.item}” at ${r.location} on ${r.date}.`);seen[k]=1});return w}
+function renderOverview(){
+ const ol=R.filter(r=>r.type=='lost'&&r.status=='open').length,of=R.filter(r=>r.type=='found'&&r.status=='open').length,ret=R.filter(r=>r.status=='returned'),cl=ret.filter(r=>r.closed);
+ const avgd=cl.length?(cl.reduce((a,r)=>a+Math.max(0,(new Date(r.closed)-new Date(r.date))/864e5),0)/cl.length).toFixed(1):'–';
+ $('#stats').innerHTML=[['',R.length,'reports'],['l',ol,'lost, still open'],['f',of,'found, awaiting owner'],['',R.length?Math.round(ret.length/R.length*100)+'%':'0%','returned'],['',avgd,'avg days to return'],['',matches().length,'possible matches']].map(([c,b,l])=>`<div class="stat ${c}"><b>${b}</b><span>${l}</span></div>`).join('');
+ const W=[];for(let i=5;i>=0;i--)W.push({l:0,f:0,lab:i?i+'w ago':'this wk'});
+ R.forEach(r=>{const k=5-Math.floor(days(r.date)/7);if(k>=0&&k<6)W[k][r.type=='lost'?'l':'f']++});
+ const mx=Math.max(1,...W.flatMap(w=>[w.l,w.f])),H=150;
+ $('#wk').innerHTML=`<svg viewBox="0 0 340 ${H+30}" width="100%" role="img" aria-label="Lost and found reports per week">`+W.map((w,i)=>{const x=10+i*54,h1=w.l/mx*H,h2=w.f/mx*H;return `<rect x="${x}" y="${H-h1}" width="20" height="${h1}" fill="var(--lost)"/><rect x="${x+22}" y="${H-h2}" width="20" height="${h2}" fill="var(--found)"/><text x="${x+21}" y="${H+14}" text-anchor="middle">${w.lab}</text>`}).join('')+`</svg><small><span style="color:var(--lost)">■</span> lost &nbsp; <span style="color:var(--found)">■</span> found</small>`;
+ const c={};CATS.forEach(k=>c[k]=0);R.forEach(r=>c[r.category]=(c[r.category]||0)+1);const cm=Math.max(1,...Object.values(c));
+ $('#cats').innerHTML=Object.entries(c).map(([k,n])=>`<div class="bar"><span>${esc(k)}</span><i style="width:${n/cm*50}%"></i><small>${n}</small></div>`).join('');
+ const w=warnings();$('#warns').innerHTML=w.length?w.map(x=>`<p class="warn">${esc(x)}</p>`).join(''):'<p class="ok">No warnings. Nothing is overdue and there are no duplicates.</p>'}
+function filtered(){const q=$('#q').value.trim().toLowerCase(),t=$('#ft').value,c=$('#fc').value,s=$('#fs').value;
+ return R.filter(r=>(!q||(r.item+' '+r.location+' '+(r.description||'')).toLowerCase().includes(q))&&(!t||r.type==t)&&(!c||r.category==c)&&(!s||r.status==s)).sort((a,b)=>a.date<b.date?1:-1)}
+function renderItems(){
+ const fc=$('#fc');if(!fc.options.length)fc.innerHTML='<option value="">All</option>'+CATS.map(c=>`<option>${esc(c)}</option>`).join('');
+ const L=filtered(),pages=Math.max(1,Math.ceil(L.length/PS));page=Math.min(page,pages-1);
+ $('#rec').innerHTML='<tr><th>Type</th><th>Item</th><th>Category</th><th>Place</th><th>Date</th><th>Contact</th><th>Status</th><th></th></tr>'+(L.slice(page*PS,page*PS+PS).map(r=>`<tr><td><span class="chip ${r.type}">${r.type}</span></td><td>${esc(r.item)}</td><td>${esc(r.category)}</td><td>${esc(r.location)}</td><td>${r.date}</td><td>${esc(r.contact)}</td><td><span class="chip ${r.status=='open'?r.type:'returned'}">${r.status}</span></td><td>${r.status=='open'?`<button class="btn alt" data-ret="${r.id}">Mark returned</button> `:''}<button class="btn alt" data-del="${r.id}" aria-label="Delete ${esc(r.item)}">Delete</button></td></tr>`).join('')||'<tr><td colspan="8">No reports match. Clear the filters or report an item.</td></tr>');
+ $('#pg').textContent=`Page ${page+1} of ${pages} (${L.length} reports)`;$('#prev').disabled=page==0;$('#next').disabled=page>=pages-1}
+function renderMatches(){const m=matches();
+ $('#mlist').innerHTML=m.length?m.map((x,i)=>`<div class="match"><div><span class="chip lost">lost</span><b>${esc(x.l.item)}</b><small>${esc(x.l.location)}, ${x.l.date}<br>${esc(x.l.contact)}</small></div><div><span class="chip found">found</span><b>${esc(x.f.item)}</b><small>${esc(x.f.location)}, ${x.f.date}<br>${esc(x.f.contact)}</small></div><div><b>${x.s}% match</b><button class="btn alt" data-pair="${x.l.id},${x.f.id}">Mark both returned</button></div></div>`).join(''):'<p>No open lost and found reports look alike yet. New reports are matched automatically.</p>'}
+function show(id){TABS.forEach(([k])=>$('#p-'+k).hidden=k!=id);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t==id));({overview:renderOverview,items:renderItems,matches:renderMatches}[id]||(()=>{}))()}
+$('#tabs').innerHTML=TABS.map(([k,l])=>`<button role="tab" data-t="${k}">${l}</button>`).join('');
+$('#tabs').onclick=e=>{if(e.target.dataset.t)show(e.target.dataset.t)};
+['q','ft','fc','fs'].forEach(i=>$('#'+i).oninput=()=>{page=0;renderItems()});
+$('#prev').onclick=()=>{page--;renderItems()};$('#next').onclick=()=>{page++;renderItems()};
+function close(id){const r=R.find(x=>x.id==id);if(r){r.status='returned';r.closed=today()}}
+$('#rec').onclick=e=>{const d=e.target.dataset;if(d.ret){close(d.ret)}else if(d.del){R=R.filter(r=>r.id!=d.del)}else return;save();renderItems()};
+$('#mlist').onclick=e=>{const p=e.target.dataset.pair;if(!p)return;p.split(',').forEach(close);save();renderMatches()};
+$('#a-cat').innerHTML=CATS.map(c=>`<option>${esc(c)}</option>`).join('');$('#a-date').max=today();$('#a-date').value=today();
+const nid=()=>R.reduce((m,r)=>Math.max(m,r.id||0),0)+1;
+$('#a-save').onclick=()=>{const r={type:$('#a-type').value,item:$('#a-item').value.trim(),category:$('#a-cat').value,location:$('#a-loc').value.trim(),date:$('#a-date').value,contact:$('#a-contact').value.trim(),description:$('#a-desc').value.trim()},e=check(r),m=$('#a-err');
+ m.className='err';m.textContent=e;if(e)return;r.id=nid();r.status='open';R.push(r);save();
+ const n=matches().filter(x=>x.l===r||x.f===r).length;m.className='err ok';m.textContent=`Saved ${r.type} report for “${r.item}”.`+(n?` ${n} possible match${n>1?'es':''} found. See the Matches tab.`:'');['a-item','a-loc','a-desc'].forEach(i=>$('#'+i).value='')};
+function parseCSV(t){return t.split(/\r?\n/).filter(l=>l.trim()).map(l=>{const o=[];let c='',q=false;for(const ch of l){if(ch=='"')q=!q;else if(ch==','&&!q){o.push(c.trim());c=''}else c+=ch}o.push(c.trim());return o})}
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>$('#csv').value=fr.result;fr.readAsText(f)};
+$('#imp').onclick=()=>{const rows=parseCSV($('#csv').value);if(!rows.length){$('#log').textContent='Nothing to import. Choose a file or paste CSV first.';return}
+ if(/^type$/i.test(rows[0][0]))rows.shift();let ok=0;const log=[];
+ rows.forEach((c,i)=>{const ln=i+2;if(c.length<6||c.length>7){log.push(`Row ${ln}: expected 6 or 7 columns, found ${c.length}.`);return}
+  const r={type:c[0].toLowerCase(),item:c[1],category:c[2],location:c[3],date:c[4],contact:c[5],description:c[6]||''},e=check(r);if(e)log.push(`Row ${ln}: ${e}`);else{r.id=nid();r.status='open';R.push(r);ok++}});
+ save();$('#log').textContent=`Imported ${ok} of ${rows.length} rows.`+(log.length?'\n'+log.join('\n'):'')};
+function report(k){const w=warnings(),d=today(),o=R.filter(r=>r.status=='open').length;
+ if(k=='csv')return'type,item,category,location,date,contact,description,status\n'+R.map(r=>[r.type,r.item,r.category,r.location,r.date,r.contact,r.description||'',r.status].map(v=>/[",]/.test(v)?`"${v}"`:v).join(',')).join('\n');
+ if(k=='md')return`# Lost-and-found report\n\nGenerated ${d}. ${R.length} reports, ${o} open, ${R.length-o} returned, ${matches().length} possible matches.\n\n| Type | Item | Place | Date | Status |\n|---|---|---|---|---|\n`+R.map(r=>`| ${r.type} | ${r.item} | ${r.location} | ${r.date} | ${r.status} |`).join('\n')+`\n\n## Warnings\n\n`+(w.length?w.map(x=>'- '+x).join('\n'):'None.');
+ return`LOST-AND-FOUND AUDIT LOG (${d})\n`+R.map(r=>`${r.date}  ${r.type.padEnd(5)} ${r.item.padEnd(24)} ${r.location.padEnd(16)} ${r.status}`).join('\n')+`\n\nWARNINGS\n`+(w.length?w.join('\n'):'None.')}
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>$('#out').value=report(b.dataset.x));
+$('#copy').onclick=()=>{const o=$('#out');o.select();try{navigator.clipboard.writeText(o.value)}catch(e){document.execCommand('copy')}$('#copy').textContent='Copied';setTimeout(()=>$('#copy').textContent='Copy',1500)};
+$('#reset').onclick=()=>{if(!rst){rst=true;$('#reset').textContent='Click again to replace all reports';return}rst=false;R=seed();save();$('#reset').textContent='Reset to sample data';show('overview')};
+load();show('overview');
+</script></body></html>
